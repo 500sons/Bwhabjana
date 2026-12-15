@@ -1,0 +1,39 @@
+name: Build Mona AI Geode Mod
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Geode Mod (${{ matrix.platform }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [win, android64]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Geode SDK
+        uses: geode-sdk/setup-geode@v1
+        with:
+          sdk: v6.1.0
+          ndk: r26d
+          platform: ${{ matrix.platform }}
+
+      - name: Build Mod
+        uses: geode-sdk/build-geode-mod@v1
+        with:
+          platform: ${{ matrix.platform }}
+          output: ./build
+
+      - name: Upload .geode artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mona-ai-${{ matrix.platform }}
+          path: ./build/*.geode
